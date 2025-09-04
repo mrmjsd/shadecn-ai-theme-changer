@@ -1,0 +1,33 @@
+{
+  "name": "analytics-tracker",
+  "version": "1.0.0",
+  "description": "A lightweight analytics tracking system inspired by Ackee, storing data in localStorage",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "serve": "python3 -m http.server 8080",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "analytics",
+    "tracking",
+    "localStorage",
+    "events",
+    "pageviews",
+    "typescript"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "esbuild": "^0.21.5"
+  },
+  "files": [
+    "dist/**/*",
+    "src/**/*",
+    "README.md"
+  ]
+}

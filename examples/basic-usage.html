@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Analytics Tracker - Basic Usage</title>
+	<style>
+		body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.6; }
+		.button { background: #007bff; color: #fff; border: none; padding: 10px 20px; margin: 5px; border-radius: 5px; cursor: pointer; }
+		.analytics-info { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+		.event-log { background: #f1f3f4; padding: 10px; border-radius: 4px; font-family: monospace; max-height: 200px; overflow-y: auto; }
+		input[type="password"], input[type="text"]{ width:100%; max-width:480px; padding:8px; border:1px solid #ddd; border-radius:4px; }
+	</style>
+</head>
+<body>
+	<h1>Analytics Tracker - Plug & Play</h1>
+
+	<div class="analytics-info">
+		<h3>Analytics Status</h3>
+		<p>Tracker Status: <span id="status">Initializing...</span></p>
+		<p>Total Events: <span id="totalEvents">0</span></p>
+		<p>Total Page Views: <span id="totalPageViews">0</span></p>
+		<p>Storage Usage: <span id="storageUsage">0%</span></p>
+	</div>
+
+	<h2>Try Interacting</h2>
+	<button class="button">Primary CTA</button>
+	<a class="button" href="https://example.com" target="_blank" rel="noopener">External Link</a>
+	<form style="margin-top: 10px;" action="#" method="post">
+		<input type="text" placeholder="Your name" required />
+		<button class="button" type="submit">Submit Form</button>
+	</form>
+
+	<h3>Configure Theme AI (one-time)</h3>
+	<input type="password" id="geminiKey" placeholder="Enter Gemini API key" />
+	<input type="text" id="outPath" placeholder="Output path or filename (e.g., theme.css)" />
+	<button class="button" id="saveCfg">Save Config</button>
+	<button class="button" id="genAndSave">Generate & Save Theme</button>
+
+	<h3>Event Log</h3>
+	<pre id="eventLog" class="event-log"></pre>
+
+	<script src="/dist/analytics-tracker.iife.min.js"></script>
+	<script>
+		function safeGet(id){ return document.getElementById(id); }
+		function update(){
+			var s = analytics.getSummary();
+			safeGet('status').textContent = analytics.isRunning() ? 'Running' : 'Stopped';
+			safeGet('totalEvents').textContent = String(s.totalEvents);
+			safeGet('totalPageViews').textContent = String(s.totalPageViews);
+			var info = analytics.getStorageInfo();
+			safeGet('storageUsage').textContent = info.percentage + '%';
+		}
+		function log(type, data){
+			var el = safeGet('eventLog');
+			var ts = new Date().toLocaleTimeString();
+			el.textContent += '[' + ts + '] ' + type + ': ' + JSON.stringify(data||{}) + '\n';
+			el.scrollTop = el.scrollHeight;
+		}
+		// simple demo logs
+		document.addEventListener('click', function(e){ var t = e.target; if(t && t.matches('button')) log('click', { text: t.textContent }); });
+		document.addEventListener('submit', function(){ log('submit', {}); });
+
+		// load existing config
+		try { var cfg = window.configureThemeAI({}); if(cfg) { safeGet('outPath').value = cfg.themeOutputPath || 'theme.css'; } } catch {}
+		safeGet('saveCfg').addEventListener('click', function(){
+			var apiKey = safeGet('geminiKey').value.trim();
+			var outputPath = safeGet('outPath').value.trim();
+			var c = window.configureThemeAI({ apiKey: apiKey || undefined, outputPath: outputPath || undefined });
+			log('Config Saved', c);
+		});
+		safeGet('genAndSave').addEventListener('click', async function(){
+			try {
+				var res = await window.generateAndSaveTheme();
+				log('Theme Saved', res.theme);
+			} catch(e) { alert(e.message); }
+		});
+
+		update();
+		setInterval(update, 2000);
+	</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Analytics Tracker - Plain Script</title>
+	<style>
+		body { font-family: Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 20px; }
+		.button { background:#007bff; color:#fff; border:0; padding:10px 16px; margin:4px; border-radius:4px; cursor:pointer; }
+		.info { background:#f8f9fa; padding:12px; border-radius:6px; margin:16px 0; }
+		.log { background:#f1f3f4; padding:10px; border-radius:4px; font-family:monospace; max-height:180px; overflow:auto; }
+	</style>
+</head>
+<body>
+	<h1>Analytics Tracker - Plain Script Example</h1>
+
+	<div class="info">
+		<p>Status: <span id="status">Loading...</span></p>
+		<p>Events: <span id="events">0</span></p>
+		<p>PageViews: <span id="pv">0</span></p>
+	</div>
+
+	<button class="button" onclick="analytics.trackButtonClick('plain-cta','Plain CTA','plain')">Track Button</button>
+	<button class="button" onclick="analytics.trackEvent('plain_event',1,'key')">Track Custom</button>
+	<button class="button" onclick="downloadData()">Export</button>
+	<button class="button" onclick="analytics.clearData(); update();">Clear</button>
+
+	<h3>Log</h3>
+	<pre class="log" id="log"></pre>
+
+	<script src="../dist/analytics-tracker.iife.min.js"></script>
+	<script>
+		// window.analytics is available from the IIFE bundle
+		function update(){
+			var s = analytics.getSummary();
+			document.getElementById('status').textContent = analytics.isRunning() ? 'Running' : 'Stopped';
+			document.getElementById('events').textContent = s.totalEvents;
+			document.getElementById('pv').textContent = s.totalPageViews;
+		}
+		function log(msg, data){
+			var el = document.getElementById('log');
+			el.textContent += '[' + new Date().toLocaleTimeString() + '] ' + msg + (data? ' ' + JSON.stringify(data): '') + '\n';
+			el.scrollTop = el.scrollHeight;
+		}
+		function downloadData(){
+			var data = analytics.exportData();
+			if (!data) return;
+			var blob = new Blob([data], { type: 'application/json' });
+			var url = URL.createObjectURL(blob);
+			var a = document.createElement('a');
+			a.href = url;
+			a.download = 'analytics-data.json';
+			a.click();
+			URL.revokeObjectURL(url);
+			log('Exported');
+		}
+		// init
+		analytics.start();
+		update();
+		setInterval(update, 2000);
+		log('Page loaded', { url: location.href });
+	</script>
+</body>
+</html>
